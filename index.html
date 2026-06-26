@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Travel Helper - Premium Culinary Companion</title>
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS for Map Fallback -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- App Shell Container -->
+  <div class="app-shell" id="app-shell">
+    
+    <!-- Navbar / Header -->
+    <header class="app-header" id="app-header">
+      <div class="header-brand">
+        <span class="logo-emoji">🎒</span>
+        <div class="brand-text">
+          <h1>Food Travel Helper</h1>
+          <span class="brand-tagline">AI Culinary Guide</span>
+        </div>
+      </div>
+      
+      <!-- GPS Status Tracker -->
+      <div class="gps-status-bar" id="gps-status-bar">
+        <span class="gps-pulse-dot" id="gps-pulse-dot"></span>
+        <span class="gps-text" id="gps-display-text">GPS: Tokyo (Simulated)</span>
+      </div>
+      
+      <!-- Action Controls -->
+      <div class="header-actions">
+        <button class="icon-btn" id="open-settings-btn" title="Travel Settings & API Keys">
+          <span class="btn-icon">⚙️</span>
+          <span class="btn-label">Settings</span>
+        </button>
+        <button class="cart-btn" id="open-cart-btn" title="View Order Cart">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-badge" id="cart-badge-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="app-main" id="app-main">
+      
+      <!-- Left Sidebar: Search, Recommendations, Card List -->
+      <section class="sidebar-container" id="sidebar-container">
+        
+        <!-- Search and Filter Bar -->
+        <div class="search-filter-card glass-panel" id="search-filter-card">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Search cuisines, dishes, or restaurants...">
+          </div>
+          
+          <!-- Mode Selectors: Dine In, Takeaway, Delivery -->
+          <div class="mode-selectors">
+            <button class="mode-tag active" id="mode-all">All Dining</button>
+            <button class="mode-tag" id="mode-dinein">🍽️ Dine-in</button>
+            <button class="mode-tag" id="mode-takeaway">🥡 Takeaway</button>
+            <button class="mode-tag" id="mode-delivery">🛵 Delivery</button>
+          </div>
+        </div>
+
+        <!-- AI Travel Concierge Assistant -->
+        <div class="ai-assistant-card glass-panel" id="ai-assistant-card">
+          <div class="ai-header">
+            <div class="ai-avatar">🤖</div>
+            <div class="ai-title">
+              <h2>AI Travel Concierge</h2>
+              <span class="ai-status">Ready to guide you</span>
+            </div>
+            <button class="collapse-btn" id="toggle-ai-btn">▼</button>
+          </div>
+          
+          <!-- Collapsible AI Controls and Content -->
+          <div class="ai-content-wrapper" id="ai-content-wrapper">
+            <!-- Parameter selections -->
+            <div class="ai-params-grid">
+              <div class="param-group">
+                <label>Weather</label>
+                <div class="param-selector" id="weather-select">
+                  <button class="param-btn active" data-val="sunny">☀️ Sunny</button>
+                  <button class="param-btn" data-val="rainy">🌧️ Rainy</button>
+                  <button class="param-btn" data-val="cold">❄️ Cold</button>
+                  <button class="param-btn" data-val="hot">🔥 Hot</button>
+                </div>
+              </div>
+              
+              <div class="param-group">
+                <label>Time</label>
+                <div class="param-selector" id="time-select">
+                  <button class="param-btn active" data-val="morning">🍳 Morning</button>
+                  <button class="param-btn" data-val="afternoon">🥗 Lunch</button>
+                  <button class="param-btn" data-val="evening">🍜 Dinner</button>
+                  <button class="param-btn" data-val="night">🌙 Night</button>
+                </div>
+              </div>
+
+              <div class="param-group">
+                <label>Diet & Cravings</label>
+                <div class="param-selector" id="diet-select">
+                  <button class="param-btn active" data-val="all">Anything</button>
+                  <button class="param-btn" data-val="vegetarian">🌿 Veggie</button>
+                  <button class="param-btn" data-val="spicy">🌶️ Spicy</button>
+                  <button class="param-btn" data-val="sweet">🍰 Sweet</button>
+                  <button class="param-btn" data-val="healthy">🥗 Healthy</button>
+                </div>
+              </div>
+
+              <div class="param-group">
+                <label>Travel Setup</label>
+                <div class="param-selector" id="context-select">
+                  <button class="param-btn active" data-val="solo">🚶 Solo</button>
+                  <button class="param-btn" data-val="couple">👫 Couple</button>
+                  <button class="param-btn" data-val="family">👨‍👩‍👧 Family</button>
+                </div>
+              </div>
+            </div>
+
+            <button class="primary-btn ai-action-btn" id="generate-ai-btn">Generate AI Recommendations</button>
+
+            <!-- AI Response Box -->
+            <div class="ai-response-box" id="ai-response-box" style="display: none;">
+              <p class="ai-speech" id="ai-speech-text"></p>
+              <div class="ai-recommendations-grid" id="ai-recommendations-grid">
+                <!-- Recommended dishes generated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Restaurant List Section -->
+        <div class="restaurants-section" id="restaurants-section">
+          <div class="section-header">
+            <h2 id="restaurant-count-title">Nearby Restaurants</h2>
+            <span class="active-city-badge" id="active-city-badge">Tokyo, JP</span>
+          </div>
+          <div class="restaurant-list-grid" id="restaurant-list-grid">
+            <!-- Restaurant cards injected dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Map Container -->
+      <section class="map-container" id="map-container">
+        <!-- Leaflet/Google Canvas -->
+        <div id="map-canvas"></div>
+      </section>
+      
+    </main>
+  </div>
+
+  <!-- Settings & Map Engine Modal -->
+  <div class="modal-overlay" id="settings-modal" style="display: none;">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h2>Travel Settings & Customization</h2>
+        <button class="close-modal-btn" id="close-settings-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Google Maps API Key Config -->
+        <div class="config-section">
+          <h3>Map Engine Integration</h3>
+          <p class="config-help">By default, we run on OpenStreetMap (Leaflet). To enable full Google Maps features, paste your API Key below.</p>
+          <div class="input-group">
+            <label for="gmaps-key-input">Google Maps API Key</label>
+            <input type="password" id="gmaps-key-input" placeholder="AIzaSy...">
+          </div>
+          <button class="primary-btn save-btn" id="save-map-key-btn">Save & Reload Map</button>
+        </div>
+
+        <hr class="modal-divider">
+
+        <!-- Simulated City Picker / Travel Engine -->
+        <div class="config-section">
+          <h3>Simulate GPS Travel Location</h3>
+          <p class="config-help">Teleport your GPS tracker to test different restaurant databases and local recommendation sets.</p>
+          <div class="city-picker-grid" id="city-picker-grid">
+            <button class="city-btn" data-city="tokyo">🎌 Tokyo, Japan</button>
+            <button class="city-btn" data-city="rome">🍕 Rome, Italy</button>
+            <button class="city-btn" data-city="san_francisco">🌉 San Francisco, USA</button>
+            <button class="city-btn" data-city="paris">🗼 Paris, France</button>
+          </div>
+          
+          <div class="real-gps-trigger">
+            <p class="config-help">Or activate your device's actual hardware GPS receiver:</p>
+            <button class="secondary-btn gps-action-btn" id="trigger-real-gps-btn">🛰️ Request Live Device GPS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restaurant Menu Detail Modal -->
+  <div class="modal-overlay" id="menu-modal" style="display: none;">
+    <div class="modal-card menu-modal-card glass-panel">
+      <div class="modal-header">
+        <h2 id="menu-restaurant-name">Restaurant Name</h2>
+        <button class="close-modal-btn" id="close-menu-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body menu-modal-body">
+        <!-- Banner and Meta Info -->
+        <div class="menu-hero-banner" id="menu-hero-banner"></div>
+        <div class="restaurant-meta-details">
+          <div class="meta-left">
+            <span class="meta-tag rating-badge" id="menu-rating">⭐ 4.8</span>
+            <span class="meta-tag price-badge" id="menu-price">$$</span>
+            <span class="meta-tag cuisine-badge" id="menu-cuisine">Ramen</span>
+            <span class="meta-tag distance-badge" id="menu-distance">1.2 km away</span>
+          </div>
+          <p class="restaurant-bio" id="menu-description">Short description about the restaurant...</p>
+        </div>
+        
+        <hr class="modal-divider">
+
+        <!-- Menu Grid -->
+        <div class="menu-items-section">
+          <h3>Menu Offerings</h3>
+          <div class="menu-items-grid" id="menu-items-grid">
+            <!-- Dishes injected dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart / Checkout Drawer -->
+  <div class="cart-drawer-overlay" id="cart-drawer-overlay" style="display: none;">
+    <div class="cart-drawer glass-panel">
+      <div class="drawer-header">
+        <h2>Your Shopping Cart</h2>
+        <button class="close-drawer-btn" id="close-cart-btn">&times;</button>
+      </div>
+      
+      <div class="drawer-body">
+        <!-- Empty cart view -->
+        <div class="empty-cart-view" id="empty-cart-view">
+          <span class="empty-cart-emoji">🛒</span>
+          <h3>Your cart is empty</h3>
+          <p>Add delicious local dishes from nearby restaurant menus to get started!</p>
+        </div>
+        
+        <!-- Cart Items List -->
+        <div class="cart-items-list" id="cart-items-list" style="display: none;">
+          <div class="cart-restaurant-banner" id="cart-restaurant-title">Ordering from...</div>
+          <div class="cart-items-container" id="cart-items-container">
+            <!-- Cart items injected here -->
+          </div>
+          
+          <div class="cart-totals-breakdown">
+            <div class="total-row"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+            <div class="total-row"><span>Delivery Fee</span><span id="cart-delivery">$0.00</span></div>
+            <div class="total-row"><span>Est. Tax (10%)</span><span id="cart-tax">$0.00</span></div>
+            <div class="total-row grand-total"><span>Total</span><span id="cart-total">$0.00</span></div>
+          </div>
+
+          <div class="cart-actions">
+            <button class="primary-btn checkout-btn" id="checkout-order-btn">Place Order & Track Live</button>
+            <button class="secondary-btn clear-cart-btn" id="clear-cart-btn">Clear Cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Animated Live Delivery Tracker Drawer -->
+  <div class="tracker-drawer" id="tracker-drawer" style="display: none;">
+    <div class="tracker-card glass-panel">
+      <div class="tracker-header">
+        <div class="tracker-title-row">
+          <span class="delivery-status-pulse"></span>
+          <h3>Live Order Delivery Status</h3>
+        </div>
+        <button class="cancel-order-btn" id="cancel-order-btn" title="Cancel Order">Cancel Order</button>
+      </div>
+      
+      <div class="tracker-body">
+        <div class="tracker-message" id="tracker-message-text">Chef is preparing your meal...</div>
+        
+        <!-- Simulated Stepper Tracker -->
+        <div class="stepper-progress-bar-wrapper">
+          <div class="stepper-progress-fill" id="tracker-progress-fill" style="width: 10%;"></div>
+        </div>
+        
+        <div class="stepper-steps-row">
+          <div class="step active" id="step-placed">
+            <div class="step-circle">✅</div>
+            <span>Placed</span>
+          </div>
+          <div class="step" id="step-preparing">
+            <div class="step-circle">🍳</div>
+            <span>Preparing</span>
+          </div>
+          <div class="step" id="step-delivering">
+            <div class="step-circle">🛵</div>
+            <span>On The Way</span>
+          </div>
+          <div class="step" id="step-arrived">
+            <div class="step-circle">🏁</div>
+            <span>Delivered</span>
+          </div>
+        </div>
+
+        <div class="driver-info-card" id="driver-info-card" style="display: none;">
+          <div class="driver-avatar">👨‍✈️</div>
+          <div class="driver-details">
+            <div class="driver-name">Kenji Sato</div>
+            <div class="driver-vehicle">Honda Super Cub (🛵 Green)</div>
+          </div>
+          <div class="driver-action-icons">
+            <button class="driver-contact-btn" onclick="alert('Rider is driving and cannot reply to messages!')">💬 Chat</button>
+            <button class="driver-contact-btn" onclick="alert('Calling rider (simulated)...')">📞 Call</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet Leaflet JS CDN (Deferred/Synchronous backup handled in script) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Main ESM App entry point -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
